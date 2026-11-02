@@ -12,7 +12,7 @@
 # The protocol asks for 6 real + 12 synthetic libraries x 3 methods = 54
 # assemblies, which is roughly 50 hours here. The instruction when scope has
 # to shrink is explicit: cut libraries, never the HostSweep/KneadData/Hostile
-# comparison, because Reviewer 3 asked for Hostile and Editor 15 requires it.
+# comparison of three cleaning methods.
 #
 # So this runs 6 libraries x 3 methods = 18 assemblies:
 #

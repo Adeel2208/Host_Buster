@@ -1,6 +1,6 @@
 # HostSweep benchmark & reproducibility
 
-Everything needed to regenerate the evaluation reported in the manuscript:
+Everything needed to regenerate the HostSweep benchmark:
 the synthetic controlled-truth libraries, the real-library panel, the
 comparator commands, and the scoring code.
 
@@ -14,17 +14,20 @@ index files. Everything is regenerated from the scripts here.
 
 ```
 benchmark/
-├── README.md               ← this file
-├── accessions.csv          ← real-library panel (SRA Run accessions)
-├── data/                   ← downloaded / generated FASTQ (git-ignored)
-├── synthetic/
-│   └── README.md           ← ART simulation protocol, seeds, abundances
-└── scripts/
-    ├── download_sra.sh     ← prefetch + fasterq-dump for accessions.csv
-    ├── mix_spikein.py      ← build controlled-truth spike-in libraries
-    ├── run_hostsweep.sh    ← run HostSweep, record runtime and peak RSS
-    ├── run_comparators.sh  ← Hostile / KneadData / BMTagger / DeconSeq
-    └── compute_metrics.py  ← sensitivity, FPR, retention from truth labels
+├── README.md                ← this file
+├── accessions.csv           ← real-library panel (SRA run accessions)
+├── genomes.tsv              ← background community
+├── synthetic/README.md      ← ART simulation protocol, seeds, abundances
+├── scripts/                 ← simulation, download, run, scoring, table and figure scripts
+│   ├── 02_build_synthetic.sh            ← simulate and mix the 12 synthetic libraries
+│   ├── mix_spikein.py                   ← build one controlled-truth library
+│   ├── run_hostsweep.sh                 ← run HostSweep, record runtime and peak RSS
+│   ├── run_comparators.sh               ← Hostile / KneadData / BMTagger
+│   ├── compute_metrics.py               ← sensitivity and microbial removal from truth labels
+│   ├── run_e9.sh                        ← MEGAHIT, MetaQUAST and Kraken2 downstream arm
+│   ├── rebuild_per_library_from_raw.py  ← per-run tables from raw run records
+│   └── make_figures.py                  ← Figures 1, 2, S1, S2
+└── run/                     ← results (RESULTS.md), raw run records, figures
 ```
 
 ---
@@ -136,9 +139,6 @@ THREADS=8 bash scripts/run_hostsweep.sh data/real results/real standard
 peak RSS per sample (peak RSS requires GNU `time`; on macOS install `gtime`
 via `brew install gnu-time`).
 
-> `accessions.csv` currently lists only the two runs named in the repository's
-> own documentation. Populate it from Supplementary Table S1 before running the
-> full panel.
 
 ---
 
@@ -149,12 +149,12 @@ export T2T_FASTA=$CONDA_PREFIX/share/hostsweep/databases/standard/human_T2T.fast
 export BT2_INDEX=$CONDA_PREFIX/share/hostsweep/databases/standard/human_bt2
 export MM2_INDEX=$CONDA_PREFIX/share/hostsweep/databases/standard/human.mmi
 
-bash scripts/run_comparators.sh data/synthetic results/comparators hostile kneaddata
+bash scripts/run_comparators.sh data/synthetic results/comparators hostile_default hostile_matched kneaddata bmtagger
 ```
 
-All comparators are pointed at the **same** T2T-CHM13v2.0 reference so the
-comparison reflects the method rather than the reference. Index-construction
-commands for BMTagger and DeconSeq are documented inline in
+KneadData, BMTagger and Hostile (matched configuration) use the same
+T2T-CHM13v2.0 reference as HostSweep; Hostile (default configuration) uses its
+own index. Index-construction commands for BMTagger are documented inline in
 `run_comparators.sh`.
 
 Score them with the same script:
@@ -168,19 +168,19 @@ python scripts/compute_metrics.py \
 
 ---
 
-## Reporting
-
-Metrics land as one JSON per (sample, tool, tier). Collate however you prefer;
-the fields are stable:
+## Rebuilding the reported tables and figures
 
 ```bash
-python - <<'PY'
-import json, glob, csv, sys
-rows = [json.load(open(f)) for f in glob.glob("results/**/metrics_*.json", recursive=True)]
-w = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), extrasaction="ignore")
-w.writeheader(); w.writerows(rows)
-PY
+python scripts/rebuild_per_library_from_raw.py \
+    --evidence run/r1_r3_r4_raw/evidence/r1_results \
+    --manifest run/synthetic_manifest.csv --out run
+python scripts/make_figures.py --run run --out run/figures
 ```
+
+The first command parses the 180 raw run records (metrics JSON and
+`/usr/bin/time -v` output) into `per_library.csv`, `run_details.csv` and
+`timing_summary.csv`; the second draws the manuscript and supplementary
+figures. Results are summarised in `run/RESULTS.md`.
 
 ---
 

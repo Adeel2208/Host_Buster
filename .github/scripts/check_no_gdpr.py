@@ -45,7 +45,7 @@ if "_GDPR.fastq" in pipeline:
 if "_STRINGENT.fastq.gz" not in pipeline:
     failures.append("hostsweep/pipeline.py: expected _STRINGENT.fastq.gz output name")
 
-# The rendered CLI help is the surface reviewers will look at.
+# The rendered CLI help is the main user-facing surface.
 help_text = subprocess.run(
     [sys.executable, "-m", "hostsweep", "--help"],
     capture_output=True, text=True, cwd=ROOT,

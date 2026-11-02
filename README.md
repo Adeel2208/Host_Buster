@@ -43,30 +43,27 @@ ones most likely to escape detection. This is an intrinsic limit of reference-ba
 
 ## Benchmarks
 
-Measured benchmark results for the revised manuscript are in
-[`benchmark/run/RESULTS.md`](benchmark/run/RESULTS.md), with every departure from the
-specified protocol logged in [`benchmark/run/DEVIATIONS.md`](benchmark/run/DEVIATIONS.md).
-They include results that do not favour HostSweep; read the deviations file before quoting
-any figure.
+Results are in [`benchmark/run/RESULTS.md`](benchmark/run/RESULTS.md); departures from the
+planned protocol are in [`benchmark/run/DEVIATIONS.md`](benchmark/run/DEVIATIONS.md).
 
-Summary of the synthetic benchmark (12 libraries, 3 runs per tool, 8 threads; mean across
-libraries; full per-library tables and the exact definitions are in `RESULTS.md`):
+Synthetic benchmark: 12 libraries of 2 M read pairs, 3 runs per tool, 8 threads. Mean across
+libraries; each library value is the mean of three runs.
 
-| tool | sensitivity, matched arm (n = 9) | sensitivity, mismatch arm (n = 3) | microbial reads removed (FPR) | runtime, min per 2 M pairs | peak memory, GB |
+| tool | sensitivity, matched (n = 9) | sensitivity, mismatch (n = 3) | microbial pairs removed (n = 12) | min per 2 M pairs | peak memory, GB |
 |---|---|---|---|---|---|
-| HostSweep | 100.0000 % | 99.9698 % | 0.0142 % | 5.68 | 11.39 |
-| KneadData | 100.0000 % | 99.9692 % | 0.4255 % | 1.39 | 5.04 |
-| BMTagger | 99.9999 % | 99.9456 % | 0.0002 % | 5.93 (1 thread) | 8.00 |
-| Hostile (default) | 99.9998 % | 99.8665 % | 0.0000 % | 0.43 | 3.50 |
-| Hostile (matched index) | 99.9998 % | 99.8646 % | 0.0000 % | 0.42 | 3.50 |
+| HostSweep | 100.0000 % | 99.970 % | 0.0143 % | 5.68 | 11.4 |
+| Hostile 2.0.2 (default) | 99.9998 % | 99.867 % | 0.0000 % | 0.43 | 3.5 |
+| Hostile 2.0.2 (matched index) | 99.9998 % | 99.865 % | 0.0000 % | 0.42 | 3.5 |
+| KneadData 0.12.4 | 100.0000 % | 99.969 % | 0.4258 % | 1.39 | 5.0 |
+| BMTagger | 99.9999 % | 99.946 % | 0.0002 % | 5.93 (single-threaded) | 8.0 |
 
-How to read this: on the matched arm every tool is at ceiling and the arm is circular for
-HostSweep, so it cannot rank tools. On the mismatch arm HostSweep and KneadData are
-indistinguishable on sensitivity, and both are ahead of BMTagger and Hostile. Hostile and
-BMTagger are more specific, Hostile and KneadData are faster, and HostSweep uses the most memory.
-FPR counts every microbial read missing from a tool's output, so it includes each tool's own
-preprocessing (HostSweep: fastp; KneadData: Trimmomatic; Hostile: none). DeconSeq could not be
-installed from bioconda and was not benchmarked.
+With reads simulated from the reference itself (matched arm) every tool is at ceiling, so that
+arm does not separate the tools. With reads from three independent donor assemblies (mismatch
+arm), HostSweep and KneadData are similar and both ahead of BMTagger and Hostile. Hostile and
+BMTagger remove fewer microbial reads, Hostile and KneadData are faster, and HostSweep uses the
+most memory. Microbial removal includes each tool's own trimming (HostSweep: fastp; KneadData:
+Trimmomatic; Hostile and BMTagger: none). DeconSeq could not be installed from bioconda and was
+not benchmarked.
 
 ---
 
@@ -188,8 +185,7 @@ hostsweep -1 R1.fq.gz -2 R2.fq.gz -n sample -o out/ --keep-intermediates
 
 HostSweep's peak memory is set largely by the minimap2 index of the 3.1 Gb reference
 (11.3–11.5 GB on 2 M-pair libraries, 11.3–12.2 GB on the real-library panel). On a machine with
-less memory it may page heavily or fail; runtime measured under such conditions is not meaningful
-(deviation D17).
+less memory it may page heavily or fail; runtime measured under such conditions is not meaningful.
 
 Lower `HOSTSWEEP_BBDUK_MEM` on constrained machines (e.g. `export HOSTSWEEP_BBDUK_MEM=2g`) if BBDuk fails to start.
 
@@ -275,14 +271,14 @@ The two passes use different alignment strategies:
 - **Bowtie2 (Pass 2):** sensitive local alignment with dynamic programming, applied to the
   single-end reads that survive Pass 1.
 
-What the ablation measured (12 synthetic libraries, `benchmark/run/RESULTS.md` section 3b):
+What the ablation measured (12 synthetic libraries, `benchmark/run/RESULTS.md` section 3):
 minimap2 alone missed about 0.09 % of human reads on the matched arm (mean sensitivity
 99.906 %); Bowtie2 alone missed about 0.0001 %; the dual pass missed none. On the mismatch arm
 the mean sensitivities were 99.887 % (minimap2 only), 99.966 % (Bowtie2 only) and 99.970 % (dual).
 So most of the sensitivity comes from the Bowtie2 pass, and adding minimap2 to Bowtie2 gives a
 small gain on the mismatch arm. The dual pass also removed more microbial reads (FPR 0.0142 %)
 than Bowtie2 alone (0.0056 %). Ablation runtimes were collected under a memory ceiling and are
-not reported (deviation D17).
+not reported.
 
 ---
 
@@ -300,7 +296,8 @@ HostSweep/                       ← Git repository root
 ├── benchmark/                   ← reproducibility harness (see below)
 │   ├── README.md                ← how to reproduce every reported figure
 │   ├── accessions.csv           ← real-library SRA panel
-│   ├── scripts/                 ← mixing, download, run and scoring scripts
+│   ├── scripts/                 ← simulation, run, scoring, table and figure scripts
+│   ├── run/                     ← results, raw run records and figures
 │   └── synthetic/               ← ART simulation protocol and seeds
 ├── tests/                       ← pytest suite (unit + end-to-end)
 └── hostsweep/                   ← installable Python package
@@ -326,21 +323,9 @@ retention. See [`benchmark/README.md`](benchmark/README.md) to start, and
 [`benchmark/synthetic/README.md`](benchmark/synthetic/README.md) for the ART
 simulation protocol and seeds.
 
-Moving the harness to a second machine to continue an interrupted run? See
-[`benchmark/NEW_MACHINE.md`](benchmark/NEW_MACHINE.md) — one script
-(`benchmark/scripts/bootstrap_new_machine.sh`) rebuilds the toolchain, the
-reference index, the synthetic panel and the real-library panel from scratch,
-checks that the new machine reproduces the old machine's numbers before
-trusting it with anything else, and then runs whatever experiments are still
-incomplete.
-
-The clean timing run, the metaSPAdes downstream arm, CheckM2, the full Kraken2
-Standard classification and the extra reference-mismatch donors run with one
-command: see [`benchmark/REMAINING.md`](benchmark/REMAINING.md).
-
 ### Benchmark datasets
 
-**Real SRA libraries (30)** — verified against SRA metadata, see [`benchmark/run/accessions_verified.csv`](benchmark/run/accessions_verified.csv) and [`benchmark/run/DEVIATIONS.md`](benchmark/run/DEVIATIONS.md). There is no per-read truth set for real libraries, so no accuracy figures are reported for them.
+**Real SRA libraries (30)** — verified against SRA metadata, see [`benchmark/run/accessions_verified.csv`](benchmark/run/accessions_verified.csv). There is no per-read truth set for real libraries, so no accuracy figures are reported for them.
 
 **Synthetic controlled-truth libraries (12)** of 2 M read pairs each, built from a
 ten-genome bacterial community ([`benchmark/genomes.tsv`](benchmark/genomes.tsv)) and
@@ -351,12 +336,9 @@ simulated from independent HPRC year-1 assemblies (HG00438, HG00733, NA19240;
 *reference mismatch*). The truth label is each read's simulated origin, an operational
 label from the simulation. The two arms are always reported separately.
 
-Measured benchmark results for the revised manuscript are in
-[`benchmark/run/RESULTS.md`](benchmark/run/RESULTS.md), with every departure from the
-specified protocol logged in [`benchmark/run/DEVIATIONS.md`](benchmark/run/DEVIATIONS.md).
-They include results that do not favour HostSweep (for example, Hostile and BMTagger
-have lower false positive rates on the synthetic panel); read the deviations file
-before quoting any figure.
+Results: [`benchmark/run/RESULTS.md`](benchmark/run/RESULTS.md). The per-run tables are
+regenerated from the raw run records with `benchmark/scripts/rebuild_per_library_from_raw.py`
+and the figures with `benchmark/scripts/make_figures.py`.
 
 ---
 

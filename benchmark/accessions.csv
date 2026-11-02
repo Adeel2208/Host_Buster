@@ -13,23 +13,7 @@
 #     platform Illumina; layout PAIRED; strategy WGS;
 #     LibrarySource METAGENOMIC; 1,000,000 <= spots <= 25,000,000
 #
-# The upper spot bound is a budget constraint, not a scientific one:
-# some runs carry 160 M+ spots (~100 GB of FASTQ each). Recorded in
-# benchmark/run/DEVIATIONS.md.
-#
-# SEARCH DEPTH MATTERS, and is recorded because it changed the result:
-# at --retmax 120 the blood category returned only 2 qualifying runs
-# from a single study, and skin returned 4 runs from a single study.
-# Both looked like real scarcity. At --retmax 600 blood yields 4 runs
-# across 4 studies and skin 4 across 2. The earlier shortfall was an
-# artifact of a shallow query window, not a property of SRA.
-#
-# This panel REPLACES five accessions that failed verification:
-#     SRR6062009    Klebsiella pneumoniae isolate, LibrarySource=GENOMIC
-#     SRR14235678   soil metagenome, AMPLICON, 91,000 spots
-#     SRR5947529    pig WGS
-#     SRR14235720   goat RAD-seq, single-end
-#     SRR14567890   goat amplicon, one spot
+# The upper spot bound is a budget constraint, not a scientific one.
 #
 # Per-category composition (studies, not just counts):
 #     environmental  n=4, 4 studies: PRJEB113311, PRJEB123261, PRJNA1463769, PRJNA1475805

@@ -6,7 +6,7 @@
 #     kneaddata   paired output
 #     hostile     Bowtie2, matched T2T index, paired output
 #
-# Hostile stays in this arm by requirement (Reviewer 3, Editor 15). If scope
+# Hostile is part of this arm. If scope
 # has to shrink, cut libraries, never that comparison.
 #
 # ---------------------------------------------------------------------------
@@ -25,7 +25,7 @@
 # metagenomic misassembly rate without a reference set is not interpretable.
 #
 # assembled_mb_ge_1kb is reported beside misassemblies so the rate has an
-# explicit denominator (Editor 14).
+# explicit denominator.
 #
 # Usage:
 #     bash run_e9.sh <cleaned_root> <results_dir> <refs_dir> <lib> [lib ...]
@@ -179,7 +179,7 @@ row = [
     kb("Largest contig"),
     num("Genome fraction (%)"),
     num("# misassemblies"),
-    mb("Total length (>= 1000 bp)"),     # explicit denominator, Editor 14
+    mb("Total length (>= 1000 bp)"),     # explicit denominator
     num("Duplication ratio"),
 ]
 # Belt and braces: reference-based columns are blank for real libraries no

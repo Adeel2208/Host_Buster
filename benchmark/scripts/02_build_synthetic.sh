@@ -20,7 +20,7 @@
 #
 # ---------------------------------------------------------------------------
 # Two documented deviations from benchmark/synthetic/README.md, both forced by
-# this machine's 15.6 GB RAM / 574 GB disk (see benchmark/run/STATUS.md):
+# this machine's 15.6 GB RAM / 574 GB disk:
 #
 #  1. Human simulation coverage is -f 0.2, not -f 5. The largest human draw
 #     any library makes is 40% of 2,000,000 pairs = 800,000 pairs. -f 5 over

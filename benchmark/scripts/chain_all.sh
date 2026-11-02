@@ -9,7 +9,7 @@
 #   3. comparator benchmark          hostile_matched, hostile_default,
 #                                    kneaddata AND bmtagger scored against
 #                                    truth on all 12 synthetic libraries
-#   4. E4 real-library scoring       per-category host removal, Editor point 1
+#   4. E4 real-library scoring       per-category runtime and memory
 #   5. CheckM2                       completeness/contamination over every
 #                                    E9 assembly (D6 -- dropped on the
 #                                    original 11 GB host, attempted here)

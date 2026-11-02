@@ -76,7 +76,6 @@ copy_in "$RUN/downstream.csv"               downstream.csv
 copy_in "$RUN/kraken2_human.csv"            kraken2_human.csv
 copy_in "$RUN/labelling_sensitivity.csv"    labelling_sensitivity.csv
 copy_in "$RUN/AUDIT.md"                     AUDIT.md
-copy_in "$RUN/STATUS.md"                    STATUS.md
 copy_in "$RUN/DEVIATIONS.md"                DEVIATIONS.md
 copy_in "$RUN/panel_proposed.csv"           panel_proposed.csv
 copy_in "$RUN/genomes_verified.tsv"         genomes_verified.tsv

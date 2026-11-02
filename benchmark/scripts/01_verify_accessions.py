@@ -322,7 +322,7 @@ def cmd_verify(args):
                           ", ".join(sorted(studies)), flag))
 
     # Shortfall evidence: the exact query and UID counts behind any category
-    # that could not be filled. Reviewers are entitled to see the query, not a
+    # that could not be filled. Readers can see the query, not a
     # claim about it.
     log.extend(_shortfall_evidence(args.queries_log))
 
